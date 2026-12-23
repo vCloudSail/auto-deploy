@@ -117,6 +117,7 @@ describe('cli-log', () => {
       const out = deploySummary(2, 2, '生产', 3.2, '镜像 app:v1')
       assert.match(out, /2\/2 台成功/)
       assert.match(out, /3\.2s/)
+      assert.match(out, /\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)
       assert.ok(out.includes('镜像 app:v1'))
     })
   })

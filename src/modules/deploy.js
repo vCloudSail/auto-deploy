@@ -67,6 +67,13 @@ async function appendRecord(
     }
 
     const today = dayjs().format('YYYY-MM-DD')
+    // 使用单引号包裹内容，避免 cmdUseSudo 时套一层 sudo sh -c "..." 把双引号拆断，导致时间戳丢失
+    const line = `[${dayjs().format('YYYY-MM-DD HH:mm:ss.SSS')}] [${
+      success ? 'Success' : 'Fail'
+    }] ${operator}执行${action}${success ? '成功' : '失败'}${
+      message ? `${message || '无'}` : ''
+    }`
+    const escaped = line.replace(/'/g, `'\\''`)
 
     await deployFileExec(client, config, `mkdir -p ${config.deploy.logPath}`).catch(
       (err) => err
@@ -74,11 +81,7 @@ async function appendRecord(
     await deployFileExec(
       client,
       config,
-      `echo "[${dayjs().format('YYYY-MM-DD HH:mm:ss.SSS')}] [${
-        success ? 'Success' : 'Fail'
-      }] ${operator}执行${action}${success ? '成功' : '失败'}${
-        message ? `${message || '无'}` : ''
-      }" >> ${config.deploy.logPath}/${today}.log`
+      `echo '${escaped}' >> ${config.deploy.logPath}/${today}.log`
     )
     logger.debug(`操作日志已写入（${action}）`, { host: client.host })
   } catch (error) {

@@ -1,5 +1,7 @@
 import path from 'node:path'
 
+import dayjs from 'dayjs'
+
 import { formatFileSize } from './index.js'
 import { getDockerBuildMode } from '../modules/docker/config.js'
 const ELLIPSIS = '…'
@@ -210,7 +212,8 @@ export function deployContextLines(config, options = {}) {
 export function deploySummary(success, total, envLabel, seconds, artifact) {
   const time =
     seconds >= 1 ? `${seconds.toFixed(1)}s` : `${Math.round(seconds * 1000)}ms`
-  const base = `${success}/${total} 台成功 · ${envLabel} · 总耗时 ${time}`
+  const finishedAt = dayjs().format('YYYY-MM-DD HH:mm:ss')
+  const base = `${success}/${total} 台成功 · ${envLabel} · 总耗时 ${time} · ${finishedAt}`
   return artifact ? `${base}\n${artifact}` : base
 }
 
